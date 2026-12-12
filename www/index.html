@@ -659,8 +659,15 @@ $data = json_decode($body, <span class="k">true</span>);
   var BASE = (location.protocol === "http:" || location.protocol === "https:")
     ? location.origin : "http://127.0.0.1:8000";
   (function fillBase(){
-    var PH = "https://YOUR-DOMAIN";
-    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+    /* 拼接构造，避免把脚本自身也替换掉 */
+    var PH = "https://" + "YOUR-DOMAIN";
+    var SKIP = { SCRIPT: 1, STYLE: 1 };
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode: function(node){
+        var tag = node.parentNode && node.parentNode.nodeName;
+        return SKIP[tag] ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+      }
+    });
     var nodes = [], n;
     while ((n = walker.nextNode())) {
       if (n.nodeValue && n.nodeValue.indexOf(PH) >= 0) nodes.push(n);

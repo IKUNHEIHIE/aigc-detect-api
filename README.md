@@ -212,9 +212,26 @@ sed -i 's/^AID_DTYPE=.*/AID_DTYPE=fp32/' .env
 - 模型许可：Apache-2.0（以模型仓库声明为准）
 - 本项目代码：Apache-2.0，见 [LICENSE](LICENSE)
 
-模型权重不随仓库提交（单文件 390 MiB 超过 GitHub 单文件 100 MiB 限制），
-由 `scripts/download-model.sh` 从 Hugging Face 拉取并做 sha256 校验；
-也可以在仓库的 Releases 页面下载打包好的权重。
+模型权重不随仓库提交（单文件 390 MiB 超过 GitHub 单文件 100 MiB 限制）。
+两种获取方式任选其一：
+
+**方式一：自动下载（推荐）**
+
+```bash
+bash scripts/download-model.sh    # 从 Hugging Face 拉取，并自动校验 sha256
+```
+
+**方式二：直接用本仓库 Release 附件**
+
+```bash
+mkdir -p model
+curl -L -o /tmp/model.tar.gz \
+  https://github.com/IKUNHEIHIE/aigc-detect-api/releases/download/v1.0.0/xiaoyu-model-v3.3.tar.gz
+tar -xzf /tmp/model.tar.gz -C model
+```
+
+附件 `xiaoyu-model-v3.3.tar.gz` 为 362 MiB，包含 `model.safetensors`、`config.json`、
+`vocab.txt`、`tokenizer_config.json`、`special_tokens_map.json`。
 
 ## 免责声明
 
