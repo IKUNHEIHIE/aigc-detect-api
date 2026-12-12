@@ -1,0 +1,15 @@
+# 虚拟环境与缓存
+.venv/
+__pycache__/
+*.pyc
+.cache/
+
+# 运行时配置（含密钥摘要，切勿提交）
+.env
+.api-key
+
+# 模型权重（由 scripts/download-model.sh 自动下载）
+model/
+
+# 日志
+*.log

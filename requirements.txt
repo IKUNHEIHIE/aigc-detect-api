@@ -1,0 +1,9 @@
+# PyTorch 用 CPU 版即可（服务不依赖 GPU）
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.15.0
+transformers==5.27.1
+safetensors==0.8.0
+numpy==2.5.5
+fastapi==0.168.0
+uvicorn[standard]==0.56.0
+huggingface_hub>=0.30

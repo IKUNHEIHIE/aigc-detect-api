@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f3faf4">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>晓语 AIGC 检测 API · 接入教程</title>
+<meta name="description" content="中文 AI 生成文本检测接口：鉴权方式、请求参数、响应字段与多语言调用示例。">
+<style>
+:root{
+  --bg:#f3faf4;--panel:#ffffff;--panel2:#f8fdf9;
+  --line:#d3e8d8;--line2:#e3f1e6;
+  --text:#1e2d25;--muted:#5a7166;--faint:#5f7a6e;
+  --acc:#2c8f5e;--accdark:#22714a;--accsoft:rgba(44,143,94,.10);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);
+  font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(760px 380px at 8% -10%,rgba(87,190,130,.20),transparent 68%),
+                   radial-gradient(620px 340px at 94% -4%,rgba(140,214,168,.16),transparent 68%);
+  background-repeat:no-repeat;
+}
+a{color:var(--acc);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px 96px;display:grid;grid-template-columns:196px minmax(0,1fr);gap:48px}
+header.top{border-bottom:1px solid var(--line);background:rgba(255,255,255,.86);backdrop-filter:blur(12px);position:sticky;top:0;z-index:20}
+.top-in{max-width:1120px;margin:0 auto;padding:13px 24px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{width:27px;height:27px;border-radius:8px;display:grid;place-items:center;background:linear-gradient(140deg,#63c78f,#2c8f5e);color:#fff;font-weight:800;font-size:13px;box-shadow:0 2px 6px rgba(44,143,94,.22)}
+.brand{font-weight:650;color:#16301f}
+.brand span{color:var(--faint);font-weight:400;margin-left:8px;font-size:13px}
+.pill{margin-left:auto;display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:12.5px;color:var(--muted);background:#fff}
+.dot{width:7px;height:7px;border-radius:50%;background:#b9cbc0;transition:.3s}
+.dot.ok{background:#33a86c;box-shadow:0 0 0 3px rgba(51,168,108,.16)}
+.dot.bad{background:#d1534f;box-shadow:0 0 0 3px rgba(209,83,79,.16)}
+aside{padding-top:44px;position:sticky;top:60px;align-self:start;max-height:calc(100vh - 60px);overflow:auto}
+aside .toc{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin:0 0 12px 10px;font-weight:600}
+aside a{display:block;color:var(--muted);font-size:13.5px;padding:6px 10px;border-radius:8px;border-left:2px solid transparent}
+aside a:hover{color:var(--accdark);background:#fff;text-decoration:none}
+aside a.active{color:var(--accdark);border-left-color:var(--acc);background:#fff;font-weight:600;box-shadow:0 1px 3px rgba(44,143,94,.08)}
+main{padding-top:44px;min-width:0}
+.hero h1{font-size:33px;line-height:1.25;margin:0 0 12px;letter-spacing:-.6px;font-weight:700;color:#17301f}
+.hero p{color:var(--muted);margin:0 0 22px;max-width:64ch}
+.baseurl{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:11px;padding:11px 13px;font-family:var(--mono);font-size:13.5px;flex-wrap:wrap;box-shadow:0 1px 3px rgba(44,143,94,.06)}
+.baseurl .k{color:var(--faint);font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-family:var(--sans);font-weight:600}
+.baseurl code{color:var(--accdark);background:none;border:0;padding:0}
+section{padding-top:46px;scroll-margin-top:70px}
+h2{font-size:20px;margin:0 0 6px;letter-spacing:-.2px;display:flex;align-items:center;gap:10px;color:#17301f}
+h2 .num{font-family:var(--mono);font-size:12px;color:var(--acc);border:1px solid rgba(44,143,94,.28);background:#fff;border-radius:6px;padding:1px 7px;font-weight:500}
+h3{font-size:15px;margin:26px 0 8px;font-weight:600;color:#1b3527}
+.lead{color:var(--muted);margin:0 0 18px}
+p{margin:0 0 14px}
+.code{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fbfefc;margin:14px 0 18px;box-shadow:0 1px 3px rgba(44,143,94,.05)}
+.code-bar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line2);background:#f2faf4}
+.code-bar .lang{font-family:var(--mono);font-size:11.5px;color:var(--faint);letter-spacing:.06em;text-transform:uppercase;font-weight:600}
+.code-bar .cp{margin-left:auto;border:1px solid var(--line);background:#fff;color:var(--muted);font-size:11.5px;padding:3px 9px;border-radius:6px;cursor:pointer;font-family:var(--sans);transition:.18s}
+.code-bar .cp:hover{color:var(--accdark);border-color:rgba(44,143,94,.45);background:#f3fbf6}
+pre{margin:0;padding:14px 16px;overflow:auto;font-family:var(--mono);font-size:12.7px;line-height:1.65;color:#25382d;tab-size:2}
+pre .c{color:#7e958a;font-style:italic}
+pre .s{color:#1f7a4d}
+pre .k{color:#1a5fa8}
+pre .n{color:#a2601a}
+code{font-family:var(--mono);font-size:.9em;background:#eef8f1;border:1px solid var(--line2);border-radius:5px;padding:1px 5px;color:#1d5c3d}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:14px 0 0;flex-wrap:wrap}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:8px 12px;font-size:13px;cursor:pointer;font-family:var(--sans);transition:.18s}
+.tabs button:hover{color:var(--accdark)}
+.tabs button[aria-selected="true"]{color:var(--accdark);border-bottom-color:var(--acc);font-weight:600}
+.tabpane[hidden]{display:none}
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin:14px 0 18px;background:#fff;box-shadow:0 1px 3px rgba(44,143,94,.05)}
+table{border-collapse:collapse;width:100%;font-size:13.3px;min-width:520px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line2);vertical-align:top}
+th{background:#eef8f1;color:#3d6b53;font-weight:600;font-size:11.8px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#f9fdfa}
+td code{white-space:nowrap}
+.note{border-left:3px solid var(--acc);background:linear-gradient(90deg,rgba(44,143,94,.09),rgba(44,143,94,0));padding:12px 16px;border-radius:0 10px 10px 0;margin:16px 0;font-size:13.8px;color:#2b4a39}
+.note b{color:var(--accdark);font-weight:650}
+.warn{border-left-color:#d99b2b;background:linear-gradient(90deg,rgba(217,155,43,.11),rgba(217,155,43,0))}
+.warn b{color:#8e6114}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0 18px}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#fff;box-shadow:0 1px 3px rgba(44,143,94,.05)}
+.card h4{margin:0 0 6px;font-size:13.5px;color:#1b3527;font-weight:650}
+.card p{margin:0;font-size:13px;color:var(--muted)}
+.vt{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-family:var(--mono);padding:2px 8px;border-radius:6px;white-space:nowrap}
+.vt.hi{color:#a8342f;background:#fdeceb;border:1px solid #f3cbc8}
+.vt.mid{color:#8e6114;background:#fdf5e4;border:1px solid #f0dfb4}
+.vt.lo{color:#1d6b48;background:#e9f8ef;border:1px solid #c2e6d1}
+.pg{border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden;margin:16px 0;box-shadow:0 2px 8px rgba(44,143,94,.07)}
+.pg-hd{padding:12px 16px;border-bottom:1px solid var(--line2);display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);background:#f6fcf8}
+.pg-hd .t{color:#17301f;font-weight:650;font-size:13.5px}
+.pg-hd .hint{margin-left:auto;font-size:11.5px;color:var(--faint)}
+.pg-bd{padding:16px;display:grid;gap:12px}
+.pg-bd label{font-size:12px;color:var(--faint);letter-spacing:.06em;text-transform:uppercase;display:block;margin-bottom:6px;font-weight:600}
+input[type=password],input[type=text],textarea{width:100%;background:#fafdfb;border:1px solid var(--line);border-radius:9px;color:var(--text);padding:10px 12px;font-family:var(--mono);font-size:13px;outline:none;transition:.18s}
+textarea{min-height:104px;resize:vertical;line-height:1.65}
+input:focus,textarea:focus{border-color:rgba(44,143,94,.6);box-shadow:0 0 0 3px rgba(44,143,94,.10);background:#fff}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row select{background:#fafdfb;border:1px solid var(--line);border-radius:9px;color:var(--text);padding:9px 11px;font-size:12.8px;font-family:var(--mono);outline:none}
+.row .chk{display:inline-flex;align-items:center;gap:7px;font-size:12.8px;color:var(--muted);cursor:pointer}
+.row .chk input{accent-color:var(--acc);width:14px;height:14px}
+.btn{margin-left:auto;background:linear-gradient(140deg,#4cbb81,#2c8f5e);color:#fff;border:0;border-radius:9px;padding:10px 20px;font-weight:650;font-size:13.5px;cursor:pointer;font-family:var(--sans);transition:.18s;box-shadow:0 2px 6px rgba(44,143,94,.24)}
+.btn:hover{filter:brightness(1.06);box-shadow:0 3px 10px rgba(44,143,94,.3)}
+.btn:disabled{opacity:.6;cursor:progress;filter:grayscale(.15)}
+.res{border-top:1px solid var(--line2);padding:16px;background:#f8fdf9}
+.res .empty{color:var(--faint);font-size:13px}
+.metric{display:flex;align-items:baseline;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.metric .val{font-family:var(--mono);font-size:26px;font-weight:700;letter-spacing:-.5px}
+.metric .lb{font-size:11.5px;color:var(--faint);letter-spacing:.1em;text-transform:uppercase;font-weight:600}
+.gauge{height:7px;border-radius:99px;background:#e2efe6;overflow:hidden;margin:0 0 14px}
+.gauge i{display:block;height:100%;width:0;border-radius:99px;transition:width .55s cubic-bezier(.4,0,.2,1)}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px;margin-bottom:12px}
+.kv div{background:#fff;border:1px solid var(--line2);border-radius:9px;padding:8px 11px}
+.kv .k{font-size:11px;color:var(--faint);letter-spacing:.07em;text-transform:uppercase;font-weight:600}
+.kv .v{font-family:var(--mono);font-size:13px;color:var(--text);margin-top:2px;word-break:break-all}
+.sent{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
+.sent li{display:grid;grid-template-columns:60px 1fr;gap:10px;font-size:12.6px;color:var(--muted);align-items:baseline}
+.sent li b{font-family:var(--mono);font-weight:600;font-size:12.2px}
+.err{color:#a8342f;font-size:13px;font-family:var(--mono);word-break:break-all;background:#fdeceb;border:1px solid #f3cbc8;border-radius:8px;padding:8px 11px;margin-bottom:8px}
+footer{border-top:1px solid var(--line);margin-top:64px;padding:22px 0 0;color:var(--faint);font-size:12.5px;display:flex;gap:14px;flex-wrap:wrap}
+@media (max-width:960px){
+  .wrap{grid-template-columns:1fr;gap:0}
+  aside{display:none}
+  main{padding-top:32px}
+  .hero h1{font-size:27px}
+  .grid2{grid-template-columns:1fr}
+  .top-in{padding:11px 18px}
+  .wrap{padding:0 18px 72px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="logo">晓</div>
+    <div class="brand">晓语 AIGC 检测 API<span>接入教程</span></div>
+    <div class="pill"><span class="dot" id="dot"></span><span id="dotTxt">检测服务状态…</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+<aside>
+  <p class="toc">目录</p>
+  <a href="#overview" class="active">概览</a>
+  <a href="#auth">鉴权</a>
+  <a href="#quickstart">快速开始</a>
+  <a href="#request">请求参数</a>
+  <a href="#response">响应字段</a>
+  <a href="#playground">在线调试</a>
+  <a href="#samples">多语言示例</a>
+  <a href="#longtext">长文本与口径</a>
+  <a href="#errors">错误码</a>
+  <a href="#limits">限制与建议</a>
+</aside>
+
+<main>
+<div class="hero">
+  <h1>中文 AI 生成文本检测接口</h1>
+  <p>输入一段中文文本，返回整篇「像 AI 生成」的概率、三档判决，以及可选的句级概率。接口基于中文 RoBERTa 判别模型，纯 CPU 推理，单次调用通常在 1 秒内完成。</p>
+  <div class="baseurl">
+    <span class="k">Base URL</span>
+    <code id="baseUrl">https://YOUR-DOMAIN</code>
+    <button class="cp" data-copy="https://YOUR-DOMAIN" style="margin-left:auto;border:1px solid var(--line);background:#fff;color:var(--muted);font-size:11.5px;padding:3px 9px;border-radius:6px;cursor:pointer">复制</button>
+  </div>
+</div>
+
+<section id="overview">
+  <h2><span class="num">01</span>概览</h2>
+  <p class="lead">两个接口即可完成接入：业务接口 <code>POST /v1/detect</code> 与健康检查 <code>GET /healthz</code>。</p>
+
+  <div class="tblwrap">
+    <table>
+      <thead><tr><th>方法</th><th>路径</th><th>鉴权</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td><code>POST</code></td><td><code>/v1/detect</code></td><td>需要</td><td>提交文本，返回 AI 概率与判决</td></tr>
+        <tr><td><code>GET</code></td><td><code>/healthz</code></td><td>不需要</td><td>存活探测与模型加载状态</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>判决口径</h3>
+  <p>接口返回的 <code>ai_prob</code> 是 0–1 的概率值，判决阈值固定为以下三档，请直接使用 <code>verdict</code> 字段，不要自行另设阈值：</p>
+  <div class="tblwrap">
+    <table>
+      <thead><tr><th>AI 概率</th><th>判决</th><th>典型含义</th></tr></thead>
+      <tbody>
+        <tr><td><code>&ge; 0.90</code></td><td><span class="vt hi">AI特征明显</span></td><td>行文高度符合模型生成特征</td></tr>
+        <tr><td><code>0.50 – 0.90</code></td><td><span class="vt mid">疑似AI参与</span></td><td>存在明显 AI 痕迹，可能经过人工改写</td></tr>
+        <tr><td><code>&lt; 0.50</code></td><td><span class="vt lo">AI特征不明显</span></td><td>更接近人类写作特征</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note warn"><b>使用边界</b>　检测结果是统计判别，不能作为创作归属的法律依据。短文本、译文、人机混写稿的误判率明显偏高，请结合人工复核。</div>
+</section>
+
+<section id="auth">
+  <h2><span class="num">02</span>鉴权</h2>
+  <p class="lead">所有 <code>/v1/</code> 接口都要携带密钥，两种请求头任选其一。</p>
+
+  <div class="code">
+    <div class="code-bar"><span class="lang">请求头</span><button class="cp">复制</button></div>
+<pre><span class="c"># 方式一（推荐）</span>
+Authorization: Bearer YOUR_API_KEY
+
+<span class="c"># 方式二</span>
+X-API-Key: YOUR_API_KEY</pre>
+  </div>
+
+  <p>密钥由服务管理员分配。请勿把密钥写进前端 JavaScript、移动端安装包或公开仓库；浏览器端调用应改为你自己的服务端中转。</p>
+</section>
+
+<section id="quickstart">
+  <h2><span class="num">03</span>快速开始</h2>
+  <p class="lead">复制下面这条命令，替换密钥即可跑通第一次调用。</p>
+
+  <div class="code">
+    <div class="code-bar"><span class="lang">bash · curl</span><button class="cp">复制</button></div>
+<pre>curl -sS https://YOUR-DOMAIN/v1/detect \
+  -H <span class="s">"Authorization: Bearer YOUR_API_KEY"</span> \
+  -H <span class="s">"Content-Type: application/json"</span> \
+  -d <span class="s">'{"text":"随着人工智能技术的快速发展，大语言模型展现出了巨大的潜力。","sentences":true}'</span></pre>
+  </div>
+
+  <h3>返回示例</h3>
+  <div class="code">
+    <div class="code-bar"><span class="lang">json</span><button class="cp">复制</button></div>
+<pre>{
+  <span class="k">"chars"</span>: <span class="n">33</span>,
+  <span class="k">"ai_prob"</span>: <span class="n">0.999928</span>,
+  <span class="k">"logit"</span>: <span class="n">9.542572</span>,
+  <span class="k">"verdict"</span>: <span class="s">"AI特征明显"</span>,
+  <span class="k">"aggregation"</span>: <span class="s">"single"</span>,
+  <span class="k">"windows"</span>: <span class="n">1</span>,
+  <span class="k">"sentence_probs"</span>: [
+    { <span class="k">"text"</span>: <span class="s">"随着人工智能技术的快速发展，大语言模型展现出了巨大的潜力。"</span>, <span class="k">"ai_prob"</span>: <span class="n">0.987</span> }
+  ],
+  <span class="k">"elapsed_ms"</span>: <span class="n">158</span>
+}</pre>
+  </div>
+
+  <div class="note"><b>提示</b>　首次调用前可用 <code>GET /healthz</code> 确认服务就绪，返回 <code>"model_loaded": true</code> 表示模型已加载完毕。</div>
+</section>
+<section id="request">
+  <h2><span class="num">04</span>请求参数</h2>
+  <p class="lead"><code>POST /v1/detect</code>，请求体为 JSON。</p>
+  <div class="tblwrap">
+    <table>
+      <thead><tr><th>字段</th><th>类型</th><th>必填</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td><code>text</code></td><td>string</td><td>是</td><td>待检测文本，1–5000 字符，不能全为空白</td></tr>
+        <tr><td><code>sentences</code></td><td>bool</td><td>否</td><td>是否返回句级概率，默认 <code>false</code>；开启后耗时增加</td></tr>
+        <tr><td><code>aggregation</code></td><td>string</td><td>否</td><td>长文聚合口径：<code>eq</code>（等权，默认）或 <code>len</code>（字数加权）</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="note"><b>字符数怎么算</b>　按 Unicode 字符计，一个汉字算 1 个字符，与前端 <code>text.length</code> 一致。超过 5000 字符会直接返回 <code>422</code>，请在上游先截断或分段。</div>
+</section>
+
+<section id="response">
+  <h2><span class="num">05</span>响应字段</h2>
+  <p class="lead">成功返回 <code>200</code>，字段含义如下。</p>
+  <div class="tblwrap">
+    <table>
+      <thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td><code>chars</code></td><td>int</td><td>实际参与检测的字符数（已去除首尾空白）</td></tr>
+        <tr><td><code>ai_prob</code></td><td>float</td><td>整篇「像 AI 生成」的概率，0–1，保留 6 位小数</td></tr>
+        <tr><td><code>logit</code></td><td>float</td><td>sigmoid 前的原始分数。概率会饱和，区分两篇「都很像 AI」的稿子看 logit 差值更可靠</td></tr>
+        <tr><td><code>verdict</code></td><td>string</td><td>三档判决，直接用于展示</td></tr>
+        <tr><td><code>aggregation</code></td><td>string</td><td><code>single</code> 表示单窗直算；<code>eq</code> / <code>len</code> 表示多窗聚合口径</td></tr>
+        <tr><td><code>windows</code></td><td>int</td><td>切分窗口数，短文本为 1</td></tr>
+        <tr><td><code>window_probs</code></td><td>float[]</td><td>各窗口概率，仅多窗时返回</td></tr>
+        <tr><td><code>sentence_probs</code></td><td>object[]</td><td>句级概率，仅在 <code>sentences: true</code> 时返回，仅供参考</td></tr>
+        <tr><td><code>elapsed_ms</code></td><td>int</td><td>服务端推理耗时（毫秒），不含网络</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="playground">
+  <h2><span class="num">06</span>在线调试</h2>
+  <p class="lead">填入密钥与文本，直接发起一次真实请求。密钥只保存在当前页面内存中，不会写入 Cookie 或本地存储。</p>
+
+  <div class="pg">
+    <div class="pg-hd"><span class="t">POST /v1/detect</span><span class="hint">真实请求 · 无需安装工具</span></div>
+    <div class="pg-bd">
+      <div>
+        <label for="pgKey">API Key</label>
+        <input id="pgKey" type="password" placeholder="粘贴你的密钥" autocomplete="off" spellcheck="false">
+      </div>
+      <div>
+        <label for="pgText">待检测文本</label>
+        <textarea id="pgText" spellcheck="false">随着人工智能技术的快速发展，大语言模型在各个领域展现出了巨大的潜力。首先，它能够显著提升工作效率；其次，它可以降低人力成本；最后，它为用户提供了更加智能化的服务体验。综上所述，人工智能技术的发展前景十分广阔。</textarea>
+      </div>
+      <div class="row">
+        <label class="chk"><input type="checkbox" id="pgSent" checked> 返回句级概率</label>
+        <select id="pgAgg" aria-label="聚合口径">
+          <option value="eq">聚合：eq 等权</option>
+          <option value="len">聚合：len 字数加权</option>
+        </select>
+        <button class="btn" id="pgBtn">发起检测</button>
+      </div>
+    </div>
+    <div class="res" id="pgRes"><span class="empty">结果将显示在这里。</span></div>
+  </div>
+</section>
+<section id="samples">
+  <h2><span class="num">07</span>多语言示例</h2>
+  <p class="lead">以下代码均可直接运行，替换 <code>YOUR_API_KEY</code> 即可。</p>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-pane="p-py">Python</button>
+    <button role="tab" aria-selected="false" data-pane="p-node">Node.js</button>
+    <button role="tab" aria-selected="false" data-pane="p-php">PHP</button>
+    <button role="tab" aria-selected="false" data-pane="p-curl">curl</button>
+  </div>
+
+  <div class="tabpane" id="p-py">
+    <div class="code">
+      <div class="code-bar"><span class="lang">python · requests</span><button class="cp">复制</button></div>
+<pre><span class="k">import</span> requests
+
+API_KEY = <span class="s">"YOUR_API_KEY"</span>
+URL = <span class="s">"https://YOUR-DOMAIN/v1/detect"</span>
+
+resp = requests.post(
+    URL,
+    headers={<span class="s">"Authorization"</span>: <span class="s">f"Bearer {API_KEY}"</span>},
+    json={<span class="s">"text"</span>: <span class="s">"待检测的中文文本……"</span>, <span class="s">"sentences"</span>: <span class="k">True</span>},
+    timeout=<span class="n">120</span>,
+)
+resp.raise_for_status()
+data = resp.json()
+
+<span class="k">print</span>(data[<span class="s">"ai_prob"</span>], data[<span class="s">"verdict"</span>])</pre>
+    </div>
+  </div>
+
+  <div class="tabpane" id="p-node" hidden>
+    <div class="code">
+      <div class="code-bar"><span class="lang">node.js · 原生 fetch (Node 18+)</span><button class="cp">复制</button></div>
+<pre><span class="k">const</span> API_KEY = <span class="s">"YOUR_API_KEY"</span>;
+
+<span class="k">const</span> resp = <span class="k">await</span> fetch(<span class="s">"https://YOUR-DOMAIN/v1/detect"</span>, {
+  method: <span class="s">"POST"</span>,
+  headers: {
+    Authorization: <span class="s">`Bearer ${API_KEY}`</span>,
+    <span class="s">"Content-Type"</span>: <span class="s">"application/json"</span>,
+  },
+  body: JSON.stringify({ text: <span class="s">"待检测的中文文本……"</span>, sentences: <span class="k">true</span> }),
+});
+
+<span class="k">if</span> (!resp.ok) <span class="k">throw new</span> Error(<span class="s">`HTTP ${resp.status}`</span>);
+<span class="k">const</span> data = <span class="k">await</span> resp.json();
+console.log(data.ai_prob, data.verdict);</pre>
+    </div>
+  </div>
+
+  <div class="tabpane" id="p-php" hidden>
+    <div class="code">
+      <div class="code-bar"><span class="lang">php · curl</span><button class="cp">复制</button></div>
+<pre>&lt;?php
+$apiKey = <span class="s">'YOUR_API_KEY'</span>;
+$payload = json_encode([
+    <span class="s">'text'</span> =&gt; <span class="s">'待检测的中文文本……'</span>,
+    <span class="s">'sentences'</span> =&gt; <span class="k">true</span>,
+], JSON_UNESCAPED_UNICODE);
+
+$ch = curl_init(<span class="s">'https://YOUR-DOMAIN/v1/detect'</span>);
+curl_setopt_array($ch, [
+    CURLOPT_POST           =&gt; <span class="k">true</span>,
+    CURLOPT_RETURNTRANSFER =&gt; <span class="k">true</span>,
+    CURLOPT_TIMEOUT        =&gt; <span class="n">120</span>,
+    CURLOPT_HTTPHEADER     =&gt; [
+        <span class="s">'Authorization: Bearer '</span> . $apiKey,
+        <span class="s">'Content-Type: application/json'</span>,
+    ],
+    CURLOPT_POSTFIELDS     =&gt; $payload,
+]);
+
+$body = curl_exec($ch);
+$code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+curl_close($ch);
+
+<span class="k">if</span> ($code !== <span class="n">200</span>) {
+    <span class="k">throw new</span> RuntimeException(<span class="s">"HTTP $code: $body"</span>);
+}
+$data = json_decode($body, <span class="k">true</span>);
+<span class="k">echo</span> $data[<span class="s">'ai_prob'</span>], <span class="s">' '</span>, $data[<span class="s">'verdict'</span>];</pre>
+    </div>
+  </div>
+
+  <div class="tabpane" id="p-curl" hidden>
+    <div class="code">
+      <div class="code-bar"><span class="lang">bash</span><button class="cp">复制</button></div>
+<pre>curl -sS https://YOUR-DOMAIN/v1/detect \
+  -H <span class="s">"Authorization: Bearer YOUR_API_KEY"</span> \
+  -H <span class="s">"Content-Type: application/json"</span> \
+  -d <span class="s">'{"text":"待检测的中文文本……","aggregation":"len"}'</span> | jq .</pre>
+    </div>
+  </div>
+</section>
+
+<section id="longtext">
+  <h2><span class="num">08</span>长文本与口径</h2>
+  <p class="lead">模型单次前向的硬上限是 512 token（中文约 600 字）。超过 500 字符时服务端自动滑窗：每窗 500 字、步长 400（相邻窗重叠 100 字），窗级打分后再聚合。</p>
+
+  <div class="grid2">
+    <div class="card"><h4>eq · 等权（默认）</h4><p>Σp / n，每个窗口一票。适合通篇风格均匀的长文。</p></div>
+    <div class="card"><h4>len · 字数加权</h4><p>Σ(len·p) / Σlen，末尾短窗权重更低。适合结尾有明显人写补笔的稿件。</p></div>
+  </div>
+
+  <div class="note warn"><b>不要跨口径比较</b>　两种聚合方式的概率刻度不同，同一个 <code>0.5</code> 在两边并不等价。选定一种口径后保持一致，只在该口径内比较分数。</div>
+  <p>另外，不要把长文的前 512 token 当作整篇结论——那只反映「开头像不像 AI」。需要整篇判断时，请提交完整文本让服务端切窗。</p>
+</section>
+
+<section id="errors">
+  <h2><span class="num">09</span>错误码</h2>
+  <p class="lead">失败时返回对应状态码，响应体统一为 <code>{"detail": ...}</code>。</p>
+  <div class="tblwrap">
+    <table>
+      <thead><tr><th>状态码</th><th>含义</th><th>处理建议</th></tr></thead>
+      <tbody>
+        <tr><td><code>401</code></td><td>未携带密钥</td><td>补上 <code>Authorization: Bearer</code> 请求头</td></tr>
+        <tr><td><code>403</code></td><td>密钥无效</td><td>核对密钥是否完整、是否已被轮换</td></tr>
+        <tr><td><code>422</code></td><td>参数不合法</td><td>按 <code>detail[].loc</code> 定位字段；常见为超出 5000 字符</td></tr>
+        <tr><td><code>429</code></td><td>触发限流</td><td>退避重试，建议指数退避</td></tr>
+        <tr><td><code>503</code></td><td>推理并发已满</td><td>稍后重试；批量场景请降低并发</td></tr>
+        <tr><td><code>500</code></td><td>服务内部错误</td><td>重试；持续出现请联系管理员</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="limits">
+  <h2><span class="num">10</span>限制与建议</h2>
+  <div class="tblwrap">
+    <table>
+      <thead><tr><th>项目</th><th>限制</th></tr></thead>
+      <tbody>
+        <tr><td>单次文本长度</td><td>5000 字符</td></tr>
+        <tr><td>请求体大小</td><td>64 KB</td></tr>
+        <tr><td>请求频率（单 IP）</td><td>5 次/秒，突发 10</td></tr>
+        <tr><td>请求频率（全站）</td><td>8 次/秒，突发 10</td></tr>
+        <tr><td>并发连接（单 IP）</td><td>3，超出即时返回 429</td></tr>
+        <tr><td>服务端推理并发</td><td>1（实测最优），排队上限 15 秒，超时返回 503</td></tr>
+        <tr><td>网关超时</td><td>120 秒</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>实测容量</h3>
+  <p>服务为纯 CPU 推理（bf16 精度，走 CPU 的 AMX 指令集），吞吐由<strong>字符量</strong>决定，而非请求次数。实测：</p>
+  <div class="tblwrap">
+    <table>
+      <thead><tr><th>文本长度</th><th>吞吐</th><th>p50 延迟</th><th>p95 延迟</th></tr></thead>
+      <tbody>
+        <tr><td>118 字（单窗）</td><td>10.9 次/秒</td><td>91 ms</td><td>99 ms</td></tr>
+        <tr><td>472 字（单窗）</td><td>5.4 次/秒</td><td>183 ms</td><td>196 ms</td></tr>
+        <tr><td>960 字（3 窗）</td><td>2.3 次/秒</td><td>438 ms</td><td>459 ms</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>换算成字符吞吐后稳定在 <strong>1300–2500 字/秒</strong>，这就是本服务的真实处理能力。</p>
+  <div class="note"><b>客户端预算</b>　建议按 <code>≤ 1200 字/秒</code> 规划（留 20% 余量）。短文本可跑到 5 次/秒；若单篇接近 500 字，请把节奏降到 2 次/秒左右；长文请串行提交。并发连接保持在 3 以内，超出会被即时拒绝。</div>
+  <p>批量处理时请开启指数退避重试；单次请求尽量凑满文本以减少调用次数；<code>sentences: true</code> 会显著增加耗时，仅在需要逐句定位时开启。</p>
+</section>
+
+<footer>
+  <span>晓语 AIGC 检测 API</span>
+  <span>·</span>
+  <span>检测结果为统计判断，请结合人工复核</span>
+</footer>
+</main>
+</div>
+<script>
+(function(){
+  "use strict";
+
+  /* 复制按钮 */
+  document.querySelectorAll(".cp").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var box = btn.closest(".code");
+      var text = btn.dataset.copy || (box ? box.querySelector("pre").innerText : "");
+      var done = function(){
+        var old = btn.textContent;
+        btn.textContent = "已复制";
+        setTimeout(function(){ btn.textContent = old; }, 1400);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function(){});
+      } else {
+        var ta = document.createElement("textarea");
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); done(); } catch(e) {}
+        document.body.removeChild(ta);
+      }
+    });
+  });
+
+  /* 语言标签页 */
+  var tabs = document.querySelectorAll('.tabs button[data-pane]');
+  tabs.forEach(function(t){
+    t.addEventListener("click", function(){
+      tabs.forEach(function(x){ x.setAttribute("aria-selected", String(x === t)); });
+      document.querySelectorAll(".tabpane").forEach(function(p){
+        p.hidden = (p.id !== t.dataset.pane);
+      });
+    });
+  });
+
+  /* 侧栏高亮 */
+  var links = Array.prototype.slice.call(document.querySelectorAll("aside a"));
+  var secs = links.map(function(a){ return document.querySelector(a.getAttribute("href")); }).filter(Boolean);
+  if ("IntersectionObserver" in window && secs.length) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (!en.isIntersecting) return;
+        links.forEach(function(a){
+          a.classList.toggle("active", a.getAttribute("href") === "#" + en.target.id);
+        });
+      });
+    }, { rootMargin: "-72px 0px -70% 0px", threshold: 0 });
+    secs.forEach(function(s){ io.observe(s); });
+  }
+
+  /* 服务状态灯 */
+  var dot = document.getElementById("dot"), dotTxt = document.getElementById("dotTxt");
+  fetch("/healthz", { cache: "no-store" })
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      var ok = d && d.status === "ok" && d.model_loaded;
+      dot.className = "dot " + (ok ? "ok" : "bad");
+      dotTxt.textContent = ok ? "服务正常" : "模型未就绪";
+    })
+    .catch(function(){
+      dot.className = "dot bad";
+      dotTxt.textContent = "服务不可达";
+    });
+
+  /* 在线调试 */
+  var keyEl = document.getElementById("pgKey"),
+      txtEl = document.getElementById("pgText"),
+      sentEl = document.getElementById("pgSent"),
+      aggEl = document.getElementById("pgAgg"),
+      btn   = document.getElementById("pgBtn"),
+      out   = document.getElementById("pgRes");
+
+  function colorFor(p){
+    if (p >= 0.9) return "#a8342f";
+    if (p >= 0.5) return "#8e6114";
+    return "#1d6b48";
+  }
+  function el(tag, cls, text){
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
+
+  function render(d){
+    out.textContent = "";
+    var p = Number(d.ai_prob);
+
+    var m = el("div", "metric");
+    var v = el("div", "val", (p * 100).toFixed(2) + "%");
+    v.style.color = colorFor(p);
+    m.appendChild(v);
+    m.appendChild(el("div", "lb", "AI 概率"));
+    var badge = el("span", "vt " + (p >= 0.9 ? "hi" : p >= 0.5 ? "mid" : "lo"), d.verdict || "");
+    m.appendChild(badge);
+    out.appendChild(m);
+
+    var g = el("div", "gauge");
+    var bar = el("i");
+    bar.style.background = colorFor(p);
+    g.appendChild(bar);
+    out.appendChild(g);
+    requestAnimationFrame(function(){ bar.style.width = Math.max(0, Math.min(100, p * 100)) + "%"; });
+
+    var kv = el("div", "kv");
+    [["logit", Number(d.logit).toFixed(4)],
+     ["字数", d.chars],
+     ["窗口", d.windows + " / " + d.aggregation],
+     ["耗时", d.elapsed_ms + " ms"]].forEach(function(pair){
+      var box = el("div");
+      box.appendChild(el("div", "k", pair[0]));
+      box.appendChild(el("div", "v", String(pair[1])));
+      kv.appendChild(box);
+    });
+    out.appendChild(kv);
+
+    if (Array.isArray(d.sentence_probs) && d.sentence_probs.length) {
+      out.appendChild(el("div", "lb", "句级概率"));
+      var ul = el("ul", "sent");
+      d.sentence_probs.forEach(function(s){
+        var li = el("li");
+        var b = el("b", null, (Number(s.ai_prob) * 100).toFixed(1) + "%");
+        b.style.color = colorFor(Number(s.ai_prob));
+        li.appendChild(b);
+        li.appendChild(el("span", null, s.text));
+        ul.appendChild(li);
+      });
+      out.appendChild(ul);
+    }
+  }
+
+  function renderError(code, msg){
+    out.textContent = "";
+    var box = el("div", "err", "HTTP " + code + " · " + msg);
+    out.appendChild(box);
+    if (code === 401) out.appendChild(el("div", "empty", "请先填写 API Key。"));
+    if (code === 403) out.appendChild(el("div", "empty", "密钥无效，请核对后重试。"));
+    if (code === 422) out.appendChild(el("div", "empty", "参数校验未通过，检查文本长度（≤5000 字符）与聚合口径。"));
+    if (code === 429) out.appendChild(el("div", "empty", "超出限流（5 次/秒 或 并发 3），请退避重试。"));
+    if (code === 503) out.appendChild(el("div", "empty", "推理并发已满，请稍后重试。"));
+  }
+
+  btn.addEventListener("click", function(){
+    var key = keyEl.value.trim();
+    var text = txtEl.value.trim();
+    if (!key) { keyEl.focus(); renderError(401, "missing api key"); return; }
+    if (!text) { txtEl.focus(); renderError(422, "text 不能为空"); return; }
+    if (text.length > 5000) { renderError(422, "文本 " + text.length + " 字符，超过 5000 上限"); return; }
+
+    btn.disabled = true;
+    btn.textContent = "检测中…";
+    out.textContent = "";
+    out.appendChild(el("span", "empty", "请求中，请稍候…"));
+
+    fetch("/v1/detect", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
+      body: JSON.stringify({ text: text, sentences: sentEl.checked, aggregation: aggEl.value })
+    }).then(function(r){
+      return r.json().catch(function(){ return {}; }).then(function(body){
+        if (!r.ok) {
+          var detail = body && body.detail;
+          var msg = typeof detail === "string" ? detail
+                  : Array.isArray(detail) ? detail.map(function(x){ return (x.loc || []).join(".") + " " + x.msg; }).join("; ")
+                  : "请求失败";
+          throw { code: r.status, msg: msg };
+        }
+        return body;
+      });
+    }).then(render).catch(function(e){
+      if (e && e.code) renderError(e.code, e.msg);
+      else renderError("ERR", "网络异常，请检查连接后重试");
+    }).then(function(){
+      btn.disabled = false;
+      btn.textContent = "发起检测";
+    });
+  });
+
+  /* 部署地址自适应：把源码里的占位域名替换为当前访问地址 */
+  var BASE = (location.protocol === "http:" || location.protocol === "https:")
+    ? location.origin : "http://127.0.0.1:8000";
+  (function fillBase(){
+    var PH = "https://YOUR-DOMAIN";
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+    var nodes = [], n;
+    while ((n = walker.nextNode())) {
+      if (n.nodeValue && n.nodeValue.indexOf(PH) >= 0) nodes.push(n);
+    }
+    nodes.forEach(function(t){ t.nodeValue = t.nodeValue.split(PH).join(BASE); });
+    document.querySelectorAll("[data-copy]").forEach(function(el){
+      var v = el.getAttribute("data-copy");
+      if (v && v.indexOf(PH) >= 0) el.setAttribute("data-copy", v.split(PH).join(BASE));
+    });
+  })();
+})();
+</script>
+</body>
+</html>
